@@ -2,13 +2,19 @@ import os
 
 TEXT = """import {readdirSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 const file=readdirSync('/input').find(name=>name.endsWith('.in'));
-const lines=readFileSync('/input/'+file,'utf8').split('\\n');
-if(lines.at(-1)==='')lines.pop();
-const [header,...rows]=lines;
+const text=readFileSync('/input/'+file,'utf8');
 const seen=new Set();
-const out=[header];
-for(const row of rows){
-  if(!seen.has(row)){seen.add(row);out.push(row);}
+const out=[];
+let start=0;
+for(let i=0;i<=text.length;i++){
+  if(i===text.length||text[i]==='\\n'){
+    let row=text.slice(start,i);
+    if(row.endsWith('\\r'))row=row.slice(0,-1);
+    if(i===text.length&&row==='')continue;
+    if(out.length===0){out.push(row);continue;}
+    if(!seen.has(row)){seen.add(row);out.push(row);}
+    start=i+1;
+  }
 }
 mkdirSync('/output',{recursive:true});
 writeFileSync('/output/'+file.replace(/\\.in$/,'.out'),out.join('\\n')+'\\n');
